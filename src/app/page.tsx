@@ -15,6 +15,11 @@ import { InterpretedSummary } from "@/components/InterpretedSummary";
 import { CarCard } from "@/components/CarCard";
 import { RefineBar } from "@/components/RefineBar";
 import { SavedDrawer, type DrawerTab } from "@/components/SavedDrawer";
+import {
+  AppraisalAffiliateBanner,
+  RelatedServicesSection,
+} from "@/components/AffiliateBanner";
+import { SITE_NAME, SITE_TAGLINE } from "@/lib/affiliates";
 import { buildCarSensorSearchUrl } from "@/lib/carsensorUrl";
 import {
   addSearchHistoryItem,
@@ -277,10 +282,10 @@ export default function HomePage() {
             </div>
             <div>
               <h1 className="text-base font-extrabold tracking-tight text-slate-900">
-                AIカーセンサー検索
+                {SITE_NAME}
               </h1>
               <p className="hidden text-[11px] text-slate-500 sm:block">
-                言葉で探す、あなたにぴったりの一台
+                {SITE_TAGLINE}
               </p>
             </div>
           </div>
@@ -334,7 +339,7 @@ export default function HomePage() {
           {!displayedResult && !isLoading && (
             <div className="mb-8 text-center">
               <span className="inline-block rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700">
-                Powered by Gemini AI × カーセンサー
+                AI 車選びコンシェルジュ
               </span>
               <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
                 「こんな感じの車がいい」から
@@ -449,8 +454,14 @@ export default function HomePage() {
               </div>
             </section>
 
+            {/* Affiliate: Appraisal Banner (Budget Up Synergy) */}
+            <AppraisalAffiliateBanner />
+
             {/* Refine Bar */}
             <RefineBar onRefine={handleRefine} isLoading={isLoading} />
+
+            {/* Affiliate: Related Services (Insurance & Lease) */}
+            <RelatedServicesSection />
           </div>
         )}
       </main>
@@ -469,9 +480,12 @@ export default function HomePage() {
         currentPrefectureCode={prefectureCode}
       />
 
-      <footer className="mt-16 border-t border-slate-200/70 py-6 text-center text-xs text-slate-400">
+      <footer className="mt-16 border-t border-slate-200/70 px-4 py-6 text-center text-xs leading-relaxed text-slate-400">
         <p>
-          本アプリは生成AIによる車種提案とカーセンサー検索URLの生成を行います。実際の在庫・価格は遷移先のカーセンサーにてご確認ください。
+          {SITE_NAME}は生成AIによる車選び支援ツールです（株式会社リクルートおよびカーセンサーの公式サービスではありません）。
+        </p>
+        <p className="mt-1">
+          実際の在庫・価格は遷移先のカーセンサーにてご確認ください。本サイトは一部PR・広告リンクを含む場合があります。
         </p>
       </footer>
     </div>

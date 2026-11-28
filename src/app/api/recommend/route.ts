@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateCarRecommendations } from "@/lib/gemini";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const requestSchema = z.object({
   query: z
@@ -22,6 +23,25 @@ const requestSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkRateLimit(ip);
+    if (!rate.allowed) {
+      const waitMin = Math.max(1, Math.ceil(rate.retryAfterSec / 60));
+      return NextResponse.json(
+        {
+          error: `短時間に検索が集中しています。あと約${waitMin}分ほどおいてから再度お試しください。`,
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rate.retryAfterSec),
+            "X-RateLimit-Limit": String(rate.limit),
+            "X-RateLimit-Remaining": "0",
+          },
+        }
+      );
+    }
+
     const body = await request.json();
     const parsed = requestSchema.safeParse(body);
 
@@ -37,7 +57,12 @@ export async function POST(request: Request) {
       parsed.data.prefectureCode ?? null
     );
 
-    return NextResponse.json(result);
+    return NextResponse.json(result, {
+      headers: {
+        "X-RateLimit-Limit": String(rate.limit),
+        "X-RateLimit-Remaining": String(rate.remaining),
+      },
+    });
   } catch (error) {
     console.error("[/api/recommend] Error:", error);
 

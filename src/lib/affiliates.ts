@@ -1,0 +1,60 @@
+export const SITE_NAME =
+  process.env.NEXT_PUBLIC_SITE_NAME || "くるま発見AI";
+
+export const SITE_TAGLINE = "言葉で探す、あなたにぴったりの一台";
+
+export interface AffiliateOffer {
+  id: "appraisal" | "insurance" | "lease";
+  badge: string;
+  title: string;
+  description: string;
+  ctaLabel: string;
+  url: string | null;
+  envVarName: string;
+}
+
+export function getAffiliateOffers(): {
+  appraisal: AffiliateOffer;
+  secondary: AffiliateOffer[];
+  isPreviewMode: boolean;
+} {
+  const isPreviewMode =
+    process.env.NODE_ENV === "development" ||
+    process.env.NEXT_PUBLIC_AFFILIATE_PREVIEW === "true";
+
+  const appraisal: AffiliateOffer = {
+    id: "appraisal",
+    badge: "予算アップのコツ",
+    title: "今の愛車を査定して、予算を＋20万円アップしませんか？",
+    description:
+      "下取りよりも一括査定で高く売れるケースが多く、狙える車種のグレードや状態が一気に広がります。",
+    ctaLabel: "無料で愛車の相場をチェック",
+    url: process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_URL || null,
+    envVarName: "NEXT_PUBLIC_AFFILIATE_APPRAISAL_URL",
+  };
+
+  const secondary: AffiliateOffer[] = [
+    {
+      id: "insurance",
+      badge: "維持費を節約",
+      title: "自動車保険を一括比較して、毎年の維持費を下げる",
+      description:
+        "同じ補償内容でも保険会社によって年間数万円の差が出ることがあります。購入前の相場確認にも便利です。",
+      ctaLabel: "保険料を無料で見積もる",
+      url: process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_URL || null,
+      envVarName: "NEXT_PUBLIC_AFFILIATE_INSURANCE_URL",
+    },
+    {
+      id: "lease",
+      badge: "初期費用0円",
+      title: "頭金なし・月々定額で乗れるカーリースも比較してみる",
+      description:
+        "車検・税金コミコミの定額プランなら、まとまった購入予算がなくても状態の良い車に乗れます。",
+      ctaLabel: "月額プランを見てみる",
+      url: process.env.NEXT_PUBLIC_AFFILIATE_LEASE_URL || null,
+      envVarName: "NEXT_PUBLIC_AFFILIATE_LEASE_URL",
+    },
+  ];
+
+  return { appraisal, secondary, isPreviewMode };
+}

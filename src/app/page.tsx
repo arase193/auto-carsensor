@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   CarFront,
   Compass,
@@ -551,6 +552,14 @@ export default function HomePage() {
         <p className="mt-1">
           実際の在庫・価格は遷移先のカーセンサーにてご確認ください。本サイトは一部PR・広告リンクを含む場合があります。
         </p>
+        <div className="mt-3">
+          <Link
+            href="/privacy"
+            className="text-slate-500 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-orange-600"
+          >
+            プライバシーポリシー・免責事項
+          </Link>
+        </div>
       </footer>
     </div>
   );

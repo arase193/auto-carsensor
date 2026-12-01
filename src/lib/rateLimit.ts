@@ -13,8 +13,8 @@ interface Bucket {
 // 同一プロセス内で共有するインメモリバケット
 const buckets = new Map<string, Bucket>();
 
-const DEFAULT_LIMIT = 10;
-const DEFAULT_WINDOW_MINUTES = 10;
+const DEFAULT_LIMIT = 3;
+const DEFAULT_WINDOW_MINUTES = 1440; // 24時間（1日）
 const MAX_BUCKETS = 5000;
 
 function getLimitConfig() {

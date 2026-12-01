@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CarFront,
   Compass,
@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Heart,
   Clock,
+  CheckCircle2,
 } from "lucide-react";
 import { SearchForm } from "@/components/SearchForm";
 import { InterpretedSummary } from "@/components/InterpretedSummary";
@@ -23,6 +24,9 @@ import { SITE_NAME, SITE_TAGLINE } from "@/lib/affiliates";
 import { buildCarSensorSearchUrl } from "@/lib/carsensorUrl";
 import {
   addSearchHistoryItem,
+  DAILY_SEARCH_LIMIT,
+  incrementDailyUsageCount,
+  loadDailyUsageCount,
   loadFavorites,
   loadSavedPrefecture,
   loadSearchHistory,
@@ -30,6 +34,7 @@ import {
   saveFavorites,
   savePrefecture,
   saveSearchHistory,
+  setDailyUsageExhausted,
   toggleFavoriteItem,
 } from "@/lib/storage";
 import type {
@@ -128,12 +133,35 @@ export default function HomePage() {
   const [favorites, setFavorites] = useState<FavoriteCar[]>([]);
   const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>([]);
   const [drawerTab, setDrawerTab] = useState<DrawerTab | null>(null);
+  const [dailyUsed, setDailyUsed] = useState(0);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const resultsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setFavorites(loadFavorites());
     setSearchHistory(loadSearchHistory());
     setPrefectureCode(loadSavedPrefecture());
+    setDailyUsed(loadDailyUsageCount());
   }, []);
+
+  const remainingCount = Math.max(0, DAILY_SEARCH_LIMIT - dailyUsed);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  };
+
+  const scrollToResults = () => {
+    window.setTimeout(() => {
+      resultsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 100);
+  };
 
   const favoriteKeys = useMemo(
     () => new Set(favorites.map((f) => f.key)),
@@ -200,6 +228,13 @@ export default function HomePage() {
     currentHistory: HistoryItem[],
     historyLabel?: string
   ) => {
+    if (remainingCount <= 0) {
+      setError(
+        `本日のAI検索上限（${DAILY_SEARCH_LIMIT}回）に達しました。明日またお試しください。`
+      );
+      return;
+    }
+
     setIsLoading(true);
     setError(null);
 
@@ -215,12 +250,19 @@ export default function HomePage() {
       });
 
       const data = await res.json();
+      if (res.status === 429) {
+        setDailyUsed(setDailyUsageExhausted());
+        throw new Error(
+          data.error || `本日のAI検索上限（${DAILY_SEARCH_LIMIT}回）に達しました。`
+        );
+      }
       if (!res.ok) {
         throw new Error(data.error || "検索に失敗しました。");
       }
 
       const typedData = data as RecommendResponse;
       setResult(typedData);
+      setDailyUsed(incrementDailyUsageCount());
 
       const exactNames = typedData.exactMatches
         .map((c) => c.modelName)
@@ -242,6 +284,11 @@ export default function HomePage() {
           typedData
         )
       );
+
+      const totalCount =
+        typedData.exactMatches.length + typedData.shiftedSuggestions.length;
+      showToast(`${totalCount}台のおすすめ候補が見つかりました！`);
+      scrollToResults();
     } catch (err) {
       setError(
         err instanceof Error
@@ -361,8 +408,21 @@ export default function HomePage() {
             onPrefectureChange={handlePrefectureChange}
             onSubmit={handleInitialSearch}
             isLoading={isLoading}
+            remainingCount={remainingCount}
+            dailyLimit={DAILY_SEARCH_LIMIT}
+            hasResult={Boolean(displayedResult)}
           />
         </section>
+
+        {/* Completion Toast (特にスマホで検索完了を一目で伝える) */}
+        {toastMessage && (
+          <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2">
+            <div className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-xl">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+              <span>{toastMessage}</span>
+            </div>
+          </div>
+        )}
 
         {/* Error */}
         {error && (
@@ -388,7 +448,7 @@ export default function HomePage() {
 
         {/* Results */}
         {displayedResult && !isLoading && (
-          <div className="mt-10 space-y-10">
+          <div ref={resultsRef} className="mt-8 scroll-mt-20 space-y-10">
             {/* Interpreted Summary */}
             <InterpretedSummary
               interpreted={displayedResult.interpreted}
@@ -458,7 +518,11 @@ export default function HomePage() {
             <AppraisalAffiliateBanner />
 
             {/* Refine Bar */}
-            <RefineBar onRefine={handleRefine} isLoading={isLoading} />
+            <RefineBar
+              onRefine={handleRefine}
+              isLoading={isLoading}
+              remainingCount={remainingCount}
+            />
 
             {/* Affiliate: Related Services (Insurance & Lease) */}
             <RelatedServicesSection />

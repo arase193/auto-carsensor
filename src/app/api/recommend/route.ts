@@ -26,10 +26,9 @@ export async function POST(request: Request) {
     const ip = getClientIp(request);
     const rate = checkRateLimit(ip);
     if (!rate.allowed) {
-      const waitMin = Math.max(1, Math.ceil(rate.retryAfterSec / 60));
       return NextResponse.json(
         {
-          error: `短時間に検索が集中しています。あと約${waitMin}分ほどおいてから再度お試しください。`,
+          error: `本日のAI検索上限（${rate.limit}回）に達しました。明日またお試しください（過去の検索履歴やお気に入りはいつでも見返せます）。`,
         },
         {
           status: 429,

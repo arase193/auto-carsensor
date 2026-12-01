@@ -10,6 +10,7 @@ export interface AffiliateOffer {
   description: string;
   ctaLabel: string;
   url: string | null;
+  trackingPixelUrl: string | null;
   envVarName: string;
 }
 
@@ -28,8 +29,12 @@ export function getAffiliateOffers(): {
     title: "今の愛車を査定して、予算を＋20万円アップしませんか？",
     description:
       "下取りよりも一括査定で高く売れるケースが多く、狙える車種のグレードや状態が一気に広がります。",
-    ctaLabel: "無料で愛車の相場をチェック",
+    ctaLabel:
+      process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_TEXT ||
+      "無料で愛車の相場をチェック",
     url: process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_URL || null,
+    trackingPixelUrl:
+      process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_PIXEL_URL || null,
     envVarName: "NEXT_PUBLIC_AFFILIATE_APPRAISAL_URL",
   };
 
@@ -40,18 +45,25 @@ export function getAffiliateOffers(): {
       title: "自動車保険を一括比較して、毎年の維持費を下げる",
       description:
         "同じ補償内容でも保険会社によって年間数万円の差が出ることがあります。購入前の相場確認にも便利です。",
-      ctaLabel: "保険料を無料で見積もる",
+      ctaLabel:
+        process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_TEXT ||
+        "保険料を無料で見積もる",
       url: process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_URL || null,
+      trackingPixelUrl:
+        process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_PIXEL_URL || null,
       envVarName: "NEXT_PUBLIC_AFFILIATE_INSURANCE_URL",
     },
     {
       id: "lease",
-      badge: "初期費用0円",
+      badge: "初期費用0円・定額プラン",
       title: "頭金なし・月々定額で乗れるカーリースも比較してみる",
       description:
         "車検・税金コミコミの定額プランなら、まとまった購入予算がなくても状態の良い車に乗れます。",
-      ctaLabel: "月額プランを見てみる",
+      ctaLabel:
+        process.env.NEXT_PUBLIC_AFFILIATE_LEASE_TEXT || "月額プランを見てみる",
       url: process.env.NEXT_PUBLIC_AFFILIATE_LEASE_URL || null,
+      trackingPixelUrl:
+        process.env.NEXT_PUBLIC_AFFILIATE_LEASE_PIXEL_URL || null,
       envVarName: "NEXT_PUBLIC_AFFILIATE_LEASE_URL",
     },
   ];

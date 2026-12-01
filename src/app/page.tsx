@@ -381,7 +381,14 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+        {/* First-view PR disclosure (ステマ規制・ASP審査対応) */}
+        <div className="mx-auto mb-4 max-w-3xl text-right">
+          <span className="inline-block rounded bg-slate-200/70 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+            PR：本サイトはプロモーション・広告を含みます
+          </span>
+        </div>
+
         {/* Hero & Search Form */}
         <section className="mx-auto max-w-3xl">
           {!displayedResult && !isLoading && (

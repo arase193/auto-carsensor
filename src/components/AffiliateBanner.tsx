@@ -12,19 +12,31 @@ function OfferAction({
 }) {
   if (offer.url) {
     return (
-      <a
-        href={offer.url}
-        target="_blank"
-        rel="noopener noreferrer sponsored"
-        className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
-          variant === "primary"
-            ? "bg-slate-900 text-white shadow-sm hover:bg-slate-800"
-            : "border border-slate-300 bg-white text-slate-800 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
-        }`}
-      >
-        <span>{offer.ctaLabel}</span>
-        <ExternalLink className="h-3.5 w-3.5" />
-      </a>
+      <div className="inline-flex items-center">
+        <a
+          href={offer.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition-all ${
+            variant === "primary"
+              ? "bg-slate-900 text-white shadow-sm hover:bg-slate-800"
+              : "border border-slate-300 bg-white text-slate-800 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+          }`}
+        >
+          <span>{offer.ctaLabel}</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+        </a>
+        {offer.trackingPixelUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={offer.trackingPixelUrl}
+            width={1}
+            height={1}
+            alt=""
+            className="h-px w-px border-0"
+          />
+        )}
+      </div>
     );
   }
 
@@ -91,7 +103,11 @@ export function RelatedServicesSection() {
         </h2>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div
+        className={`grid gap-4 ${
+          visibleOffers.length === 1 ? "md:grid-cols-1" : "md:grid-cols-2"
+        }`}
+      >
         {visibleOffers.map((offer) => (
           <div
             key={offer.id}

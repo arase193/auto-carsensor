@@ -530,8 +530,9 @@ export default function HomePage() {
               </div>
             </section>
 
-            {/* Affiliate: Appraisal Banner (Budget Up Synergy) */}
+            {/* Affiliate: Appraisal & Related Services (発見枠のすぐ下に配置して視認性UP) */}
             <AppraisalAffiliateBanner />
+            <RelatedServicesSection />
 
             {/* Refine Bar */}
             <RefineBar
@@ -539,9 +540,6 @@ export default function HomePage() {
               isLoading={isLoading}
               remainingCount={remainingCount}
             />
-
-            {/* Affiliate: Related Services (Insurance & Lease) */}
-            <RelatedServicesSection />
           </div>
         )}
       </main>

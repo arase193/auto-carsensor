@@ -422,6 +422,14 @@ export default function HomePage() {
           />
         </section>
 
+        {/* 検索前（トップページ）にもPR枠を表示（審査・離脱対策） */}
+        {!displayedResult && !isLoading && (
+          <div className="mx-auto mt-12 max-w-3xl space-y-5">
+            <AppraisalAffiliateBanner />
+            <RelatedServicesSection />
+          </div>
+        )}
+
         {/* Completion Toast (特にスマホで検索完了を一目で伝える) */}
         {toastMessage && (
           <div className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2">

@@ -11,6 +11,7 @@ export interface AffiliateOffer {
   highlights: string[];
   ctaLabel: string;
   url: string | null;
+  bannerImageUrl: string | null;
   trackingPixelUrl: string | null;
   envVarName: string;
 }
@@ -35,6 +36,8 @@ export function getAffiliateOffers(): {
       process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_TEXT ||
       "無料で愛車の相場をチェック",
     url: process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_URL || null,
+    bannerImageUrl:
+      process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_BANNER_URL || null,
     trackingPixelUrl:
       process.env.NEXT_PUBLIC_AFFILIATE_APPRAISAL_PIXEL_URL || null,
     envVarName: "NEXT_PUBLIC_AFFILIATE_APPRAISAL_URL",
@@ -52,6 +55,8 @@ export function getAffiliateOffers(): {
         process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_TEXT ||
         "保険料を無料で見積もる",
       url: process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_URL || null,
+      bannerImageUrl:
+        process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_BANNER_URL || null,
       trackingPixelUrl:
         process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_PIXEL_URL || null,
       envVarName: "NEXT_PUBLIC_AFFILIATE_INSURANCE_URL",
@@ -66,6 +71,8 @@ export function getAffiliateOffers(): {
       ctaLabel:
         process.env.NEXT_PUBLIC_AFFILIATE_LEASE_TEXT || "月額プランを見てみる",
       url: process.env.NEXT_PUBLIC_AFFILIATE_LEASE_URL || null,
+      bannerImageUrl:
+        process.env.NEXT_PUBLIC_AFFILIATE_LEASE_BANNER_URL || null,
       trackingPixelUrl:
         process.env.NEXT_PUBLIC_AFFILIATE_LEASE_PIXEL_URL || null,
       envVarName: "NEXT_PUBLIC_AFFILIATE_LEASE_URL",

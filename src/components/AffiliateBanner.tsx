@@ -12,9 +12,11 @@ import { getAffiliateOffers, type AffiliateOffer } from "@/lib/affiliates";
 function OfferAction({
   offer,
   theme = "slate",
+  includePixel = true,
 }: {
   offer: AffiliateOffer;
   theme?: "slate" | "blue" | "emerald";
+  includePixel?: boolean;
 }) {
   const buttonStyle =
     theme === "blue"
@@ -35,7 +37,7 @@ function OfferAction({
           <span>{offer.ctaLabel}</span>
           <ExternalLink className="h-4 w-4 shrink-0" />
         </a>
-        {offer.trackingPixelUrl && (
+        {includePixel && offer.trackingPixelUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={offer.trackingPixelUrl}
@@ -56,6 +58,40 @@ function OfferAction({
     >
       PR枠プレビュー（{offer.envVarName} 未設定）
     </span>
+  );
+}
+
+function OfferBannerImage({ offer }: { offer: AffiliateOffer }) {
+  if (!offer.url || !offer.bannerImageUrl) return null;
+
+  return (
+    <div className="flex shrink-0 flex-col items-center">
+      <a
+        href={offer.url}
+        target="_blank"
+        rel="noopener noreferrer nofollow sponsored"
+        className="block overflow-hidden rounded-xl shadow-md ring-1 ring-slate-200/80 transition-transform hover:scale-[1.02]"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={offer.bannerImageUrl}
+          width={300}
+          height={250}
+          alt={offer.ctaLabel}
+          className="h-auto max-w-full border-0"
+        />
+      </a>
+      {offer.trackingPixelUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={offer.trackingPixelUrl}
+          width={1}
+          height={1}
+          alt=""
+          className="h-px w-px border-0"
+        />
+      )}
+    </div>
   );
 }
 
@@ -192,14 +228,28 @@ export function RelatedServicesSection() {
                       </span>
                     ))}
                   </div>
+
+                  {offer.bannerImageUrl && (
+                    <div className="pt-2">
+                      <OfferAction
+                        offer={offer}
+                        theme={isInsurance ? "emerald" : "blue"}
+                        includePixel={false}
+                      />
+                    </div>
+                  )}
                 </div>
 
-                <div className={isSingle ? "shrink-0" : "pt-1"}>
-                  <OfferAction
-                    offer={offer}
-                    theme={isInsurance ? "emerald" : "blue"}
-                  />
-                </div>
+                {offer.bannerImageUrl ? (
+                  <OfferBannerImage offer={offer} />
+                ) : (
+                  <div className={isSingle ? "shrink-0" : "pt-1"}>
+                    <OfferAction
+                      offer={offer}
+                      theme={isInsurance ? "emerald" : "blue"}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           );
